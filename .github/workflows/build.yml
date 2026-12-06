@@ -2,9 +2,9 @@ name: ALBA Build & Test
 
 on:
   push:
-    branches: [alba/phase-2-stage-a, alba/*]
+    branches: [alba/phase-2-stage-a, alba/*, recovery]
   pull_request:
-    branches: [alba/phase-2-stage-a, alba/*]
+    branches: [alba/phase-2-stage-a, alba/*, recovery]
 
 env:
   GRADLE_OPTS: "-Xmx4096m -XX:+UseG1GC"
