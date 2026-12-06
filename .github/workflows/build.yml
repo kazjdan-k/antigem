@@ -41,11 +41,34 @@ jobs:
         with:
           node-version: '20'
        
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ndk;latest cmdline-tools;latest build-tools;34.0.0
-          accept-android-sdk-licenses: true
+      - name: Install Android SDK (Manual)
+        run: |
+          # Install Android SDK manually to avoid license issues
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR"
+          cd "$SDK_DIR"
+          
+          # Download command line tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d cmdline-tools
+          mkdir -p cmdline-tools/latest
+          mv cmdline-tools/bin cmdline-tools/latest/
+          mv cmdline-tools/lib cmdline-tools/latest/
+          
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          export ANDROID_HOME="$SDK_DIR"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+          
+          # Accept all licenses automatically
+          yes | cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1
+          
+          # Install required packages
+          cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" "platform-tools"
+          
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "$SDK_DIR/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
        
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -63,8 +86,8 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
         env:
-          ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
-          ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
        
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -109,11 +132,34 @@ jobs:
         with:
           node-version: '20'
        
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ndk;latest cmdline-tools;latest build-tools;34.0.0
-          accept-android-sdk-licenses: true
+      - name: Install Android SDK (Manual)
+        run: |
+          # Install Android SDK manually to avoid license issues
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR"
+          cd "$SDK_DIR"
+          
+          # Download command line tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d cmdline-tools
+          mkdir -p cmdline-tools/latest
+          mv cmdline-tools/bin cmdline-tools/latest/
+          mv cmdline-tools/lib cmdline-tools/latest/
+          
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          export ANDROID_HOME="$SDK_DIR"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+          
+          # Accept all licenses automatically
+          yes | cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1
+          
+          # Install required packages
+          cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" "platform-tools"
+          
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "$SDK_DIR/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
        
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -131,8 +177,8 @@ jobs:
       - name: Build Release APK
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
         env:
-          ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
-          ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
           ALBA_KEYSTORE_PASSWORD: ${{ secrets.ALBA_KEYSTORE_PASSWORD }}
           ALBA_KEY_PASSWORD: ${{ secrets.ALBA_KEY_PASSWORD }}
        
@@ -158,17 +204,40 @@ jobs:
           java-version: '21'
           cache: gradle
        
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ndk;latest cmdline-tools;latest build-tools;34.0.0
-          accept-android-sdk-licenses: true
+      - name: Install Android SDK (Manual)
+        run: |
+          # Install Android SDK manually to avoid license issues
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR"
+          cd "$SDK_DIR"
+          
+          # Download command line tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d cmdline-tools
+          mkdir -p cmdline-tools/latest
+          mv cmdline-tools/bin cmdline-tools/latest/
+          mv cmdline-tools/lib cmdline-tools/latest/
+          
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          export ANDROID_HOME="$SDK_DIR"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+          
+          # Accept all licenses automatically
+          yes | cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1
+          
+          # Install required packages
+          cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" "platform-tools"
+          
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "$SDK_DIR/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
        
       - name: Run Lint
         run: ./gradlew :app:lintDebug --no-daemon
         env:
-          ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
-          ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
        
       - name: Find Lint Report
         run: |
@@ -201,17 +270,40 @@ jobs:
           java-version: '21'
           cache: gradle
        
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ndk;latest cmdline-tools;latest build-tools;34.0.0
-          accept-android-sdk-licenses: true
+      - name: Install Android SDK (Manual)
+        run: |
+          # Install Android SDK manually to avoid license issues
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR"
+          cd "$SDK_DIR"
+          
+          # Download command line tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d cmdline-tools
+          mkdir -p cmdline-tools/latest
+          mv cmdline-tools/bin cmdline-tools/latest/
+          mv cmdline-tools/lib cmdline-tools/latest/
+          
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          export ANDROID_HOME="$SDK_DIR"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+          
+          # Accept all licenses automatically
+          yes | cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1
+          
+          # Install required packages
+          cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" "platform-tools"
+          
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "$SDK_DIR/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
        
       - name: Run Unit Tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
         env:
-          ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
-          ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
        
       - name: Find Test Report
         run: |
