@@ -160,8 +160,18 @@ jobs:
           java-version: '21'
           cache: gradle
        
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            ndk;27.0.12077973
+            cmdline-tools;latest
+       
       - name: Run Lint
         run: ./gradlew :app:lintDebug --no-daemon
+        env:
+          ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
        
       - name: Upload Lint Report
         uses: actions/upload-artifact@v4
@@ -185,8 +195,18 @@ jobs:
           java-version: '21'
           cache: gradle
        
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            ndk;27.0.12077973
+            cmdline-tools;latest
+       
       - name: Run Unit Tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
+        env:
+          ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
        
       - name: Upload Test Report
         uses: actions/upload-artifact@v4
