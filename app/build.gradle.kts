@@ -156,11 +156,11 @@ val apkSuffix = when {
 }
 
 android {
-    namespace = "ai.antigem"
+    namespace = "ai.alba"
     compileSdk = 37
     compileSdkMinor = 1
     defaultConfig {
-        applicationId = "ai.antigem"
+        applicationId = "ai.alba"
         minSdk = 24
         targetSdk = 28
         versionCode = appVersionCode
@@ -189,27 +189,28 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+            storeFile = file("../alba.jks")
+            storePassword = System.getenv("ALBA_KEYSTORE_PASSWORD") ?: "albapass"
+            keyAlias = "alba"
+            keyPassword = System.getenv("ALBA_KEY_PASSWORD") ?: "albapass"
         }
     }
 
     // Local ports differ per app so they can all run side by side: the old com.termux build uses 1234/1235/8765,
-    // release (ai.antigem) 1236/1237/8767, debug (ai.antidev, see androidComponents below) 1238/1239/8768
+    // release (ai.antigem) 1236/1237/8767, debug (ai.antidev) 1238/1239/8768
+    // release (ai.alba) 1240/1241/8770, debug (ai.albadev) 1242/1243/8771
     buildTypes {
         debug {
-            buildConfigField("int", "BRIDGE_PORT", "1238")
-            buildConfigField("int", "HUB_PORT", "1239")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8768")
+            buildConfigField("int", "BRIDGE_PORT", "1242")
+            buildConfigField("int", "HUB_PORT", "1243")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8771")
             // the Linux bridge for the Ubuntu chroot is packed (see hasChroot)
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("debug")}")
         }
         release {
-            buildConfigField("int", "BRIDGE_PORT", "1236")
-            buildConfigField("int", "HUB_PORT", "1237")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8767")
+            buildConfigField("int", "BRIDGE_PORT", "1240")
+            buildConfigField("int", "HUB_PORT", "1241")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8770")
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("release")}")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -222,8 +223,8 @@ android {
     }
 
     base {
-        // antiGem, antiGem-chroot or antiGem-x86_64
-        archivesName.set("antiGem$apkSuffix")
+        // alba, alba-chroot or alba-x86_64
+        archivesName.set("alba$apkSuffix")
     }
 
     compileOptions {
@@ -1143,11 +1144,11 @@ androidComponents {
         variant.sources.kotlin?.addGeneratedSourceDirectory(generateStrings, GenerateStringsTask::outputDir)
         variant.sources.kotlin?.addGeneratedSourceDirectory(generateSettingsIndex, GenerateSettingsIndexTask::outputDir)
 
-        // Debug builds are their own app, ai.antidev ("AntiGem Dev"), so they install next to the release one. It must
+        // Debug builds are their own app, ai.albadev ("ALBA Dev"), so they install next to the release one. It must
         // have the length of com.termux (10): the Termux packages are rewritten for it byte for byte.
-        // TEMPORARY: x86_64 debug builds stay ai.antigem while the x86_64 rootfs is made on the emulator (its backup
-        // must have ai.antigem paths). Remove `&& !isX86` once that rootfs is hosted.
-        if (variant.buildType == "debug" && !isX86) variant.applicationId.set("ai.antidev")
+        // TEMPORARY: x86_64 debug builds stay ai.alba while the x86_64 rootfs is made on the emulator (its backup
+        // must have ai.alba paths). Remove `&& !isX86` once that rootfs is hosted.
+        if (variant.buildType == "debug" && !isX86) variant.applicationId.set("ai.albadev")
 
         val amBuildType = if (variant.buildType == "release") "release" else "debug"
         val termuxAm = tasks.register<TermuxAmAssetTask>("termuxAm${variant.name.replaceFirstChar { it.uppercase() }}") {
