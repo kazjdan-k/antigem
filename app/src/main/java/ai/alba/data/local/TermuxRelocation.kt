@@ -9,8 +9,11 @@ import java.io.RandomAccessFile
 
 /**
  * Runs Termux packages in the Native system without proot and without rebuilding them. Termux packages are built
- * for /data/data/com.termux; this app's package name (ai.alba) has the same length (10 bytes), so every
- * "com.termux" in their files can be rewritten byte for byte: nothing inside a binary moves. Termux scripts then
+ * for /data/data/com.termux; the rewrite is byte for byte, so it only works for an app package of exactly
+ * the same length (10 bytes): [targetPackage] returns null for any other length and relocation stays off.
+ * ai.alba is 7 bytes, so under the current name the mechanism is dormant - the rename from ai.antigem
+ * (10 bytes, the length this was built for) is what changed that; the Phase B CI fixes record the fact,
+ * they do not redesign it. Termux scripts then
  * call this app's components by the rewritten names (ai.alba/ai.alba.app.TermuxService, ...), which the
  * manifest declares.
  *

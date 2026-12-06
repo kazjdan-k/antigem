@@ -1046,13 +1046,12 @@ class OpenCodeTranscript(var sessionId: String = "") {
                 allowCustomAnswer = true
             )
         }
-        // the answers as OpenCode writes them ("Q"="A"): the card pairs each question with its own answer, also when a
+        // the card pairs each question with its own answer, one bullet per question, also when a
         // question has a ":" in it
         val answers = p.toolAnswers
-        fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         val output = if (answers != null) questions.mapIndexed { i, qq ->
-            q(qq.prompt) + "=" + q(answers.getOrNull(i)?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "Skipped")
-        }.joinToString(", ") else listOfNotNull(p.toolOutput.takeIf { it.isNotBlank() }, p.toolError).joinToString("\n")
+            "\u2022 " + qq.prompt + ": " + (answers.getOrNull(i)?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "Skipped")
+        }.joinToString("\n") else listOfNotNull(p.toolOutput.takeIf { it.isNotBlank() }, p.toolError).joinToString("\n")
         return ToolCall(
             id = safeId(p.key.removePrefix("tool:")),
             name = "question",

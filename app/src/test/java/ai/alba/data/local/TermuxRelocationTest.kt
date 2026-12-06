@@ -44,22 +44,24 @@ class TermuxRelocationTest {
     }
 
     @Test
+    // The byte-for-byte rewrite needs a target of exactly com.termux's length (10 bytes);
+    // ai.alba is 7, so the mechanics are exercised with a same-length fixture package.
     fun simpleCases() {
         val text = "#!/data/data/com.termux/files/usr/bin/sh\nexec app_process / com.termux.termuxam.Am\n" +
             "-n com.termux/com.termux.app.TermuxOpenReceiver\n" +
             "app_process / com.termux.x11.Loader; am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p com.termux.x11\n"
         val bytes = text.toByteArray()
-        val full = String(TermuxRelocation.rewrite(bytes, "ai.alba"))
+        val full = String(TermuxRelocation.rewrite(bytes, "ai.testten"))
         assertEquals(
-            "#!/data/data/ai.alba/files/usr/bin/sh\nexec app_process / com.termux.termuxam.Am\n" +
-                "-n ai.alba/ai.alba.app.TermuxOpenReceiver\n" +
-                "app_process / com.termux.x11.Loader; am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p ai.alba.x11\n",
+            "#!/data/data/ai.testten/files/usr/bin/sh\nexec app_process / com.termux.termuxam.Am\n" +
+                "-n ai.testten/ai.testten.app.TermuxOpenReceiver\n" +
+                "app_process / com.termux.x11.Loader; am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p ai.testten.x11\n",
             full
         )
-        val paths = String(TermuxRelocation.rewrite(bytes, "ai.alba", pathsOnly = true))
+        val paths = String(TermuxRelocation.rewrite(bytes, "ai.testten", pathsOnly = true))
         assertEquals(
-            "#!/data/data/ai.alba/files/usr/bin/sh\nexec app_process / com.termux.termuxam.Am\n" +
-                "-n com.termux/ai.alba.app.TermuxOpenReceiver\n" +
+            "#!/data/data/ai.testten/files/usr/bin/sh\nexec app_process / com.termux.termuxam.Am\n" +
+                "-n com.termux/ai.testten.app.TermuxOpenReceiver\n" +
                 "app_process / com.termux.x11.Loader; am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p com.termux.x11\n",
             paths
         )
@@ -103,11 +105,12 @@ class TermuxRelocationTest {
         )
         for ((name, text) in scripts) {
             val f = File(out, name).apply { writeText(text) }
-            for (shell in listOf("sh", "bash")) {
-                val p = ProcessBuilder(shell, "-n", f.absolutePath).redirectErrorStream(true).start()
-                val msg = p.inputStream.bufferedReader().readText()
-                assertEquals("$shell -n $name: $msg", 0, p.waitFor())
-            }
+            // Each script is validated by the interpreter its own shebang names: the termux-api
+            // dispatcher legitimately uses bash arrays, which POSIX sh rejects on sight.
+            val shell = if (text.lineSequence().firstOrNull()?.contains("bash") == true) "bash" else "sh"
+            val p = ProcessBuilder(shell, "-n", f.absolutePath).redirectErrorStream(true).start()
+            val msg = p.inputStream.bufferedReader().readText()
+            assertEquals("$shell -n $name: $msg", 0, p.waitFor())
         }
     }
 
@@ -181,8 +184,8 @@ class TermuxRelocationTest {
     @Test
     fun rewriteChangesOnlyTheMatchedBytes() {
         val bytes = "x/com.termux y com.termux.termuxam z com.termux".toByteArray()
-        val out = TermuxRelocation.rewrite(bytes, "ai.alba")
+        val out = TermuxRelocation.rewrite(bytes, "ai.testten")
         assertEquals(bytes.size, out.size)
-        assertArrayEquals("x/ai.alba y com.termux.termuxam z ai.alba".toByteArray(), out)
+        assertArrayEquals("x/ai.testten y com.termux.termuxam z ai.testten".toByteArray(), out)
     }
 }
