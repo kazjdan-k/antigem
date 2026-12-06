@@ -176,12 +176,21 @@ jobs:
           ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
           ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
        
+      - name: Find Lint Report
+        run: |
+          find . -name "lint-results*.html" -type f 2>/dev/null | head -20
+          find . -name "lint-results*.xml" -type f 2>/dev/null | head -20
+       
       - name: Upload Lint Report
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lint-report
-          path: app/build/reports/lint-results-debug.html
+          path: |
+            app/build/reports/lint-results*.html
+            app/build/reports/lint-results*.xml
+            **/lint-results*.html
+            **/lint-results*.xml
 
   test:
     name: Unit Tests
@@ -212,9 +221,16 @@ jobs:
           ANDROID_SDK_ROOT: ${{ secrets.ANDROID_SDK_ROOT }}
           ANDROID_NDK_ROOT: ${{ secrets.ANDROID_NDK_ROOT }}
        
+      - name: Find Test Report
+        run: |
+          find . -name "testDebugUnitTest" -type d 2>/dev/null | head -20
+          ls -la app/build/reports/tests/ 2>/dev/null || true
+       
       - name: Upload Test Report
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-report
-          path: app/build/reports/tests/testDebugUnitTest/
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            **/testDebugUnitTest/
