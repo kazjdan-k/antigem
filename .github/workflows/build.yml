@@ -44,9 +44,7 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            ndk;27.0.12077973
-            cmdline-tools;latest
+          packages: ndk-bundle;latest cmdline-tools;latest platforms;android-34 build-tools;34.0.0
           accept-android-sdk-licenses: true
        
       - name: Cache Gradle
@@ -114,9 +112,7 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            ndk;27.0.12077973
-            cmdline-tools;latest
+          packages: ndk-bundle;latest cmdline-tools;latest platforms;android-34 build-tools;34.0.0
           accept-android-sdk-licenses: true
        
       - name: Cache Gradle
@@ -165,9 +161,7 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            ndk;27.0.12077973
-            cmdline-tools;latest
+          packages: ndk-bundle;latest cmdline-tools;latest platforms;android-34 build-tools;34.0.0
           accept-android-sdk-licenses: true
        
       - name: Run Lint
@@ -210,9 +204,7 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            ndk;27.0.12077973
-            cmdline-tools;latest
+          packages: ndk-bundle;latest cmdline-tools;latest platforms;android-34 build-tools;34.0.0
           accept-android-sdk-licenses: true
        
       - name: Run Unit Tests
